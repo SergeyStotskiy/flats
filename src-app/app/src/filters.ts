@@ -1,0 +1,32 @@
+import { FLATS } from './data'
+import type { Filters, Marks, View } from './types'
+
+export const NO_FILTERS: Filters = { rooms: '', max: 75000, q: '', flags: [] }
+
+export const SORTS = [
+  ['score:-1', 'Сначала лучшие'],
+  ['price:1', 'Сначала дешёвые'],
+  ['price:-1', 'Сначала дорогие'],
+  ['area:-1', 'Сначала просторные'],
+  ['date:-1', 'Сначала новые'],
+] as const
+
+export function findFlats(f: Filters, marks: Marks, view: View, sort: string) {
+  const q = f.q.trim().toLowerCase()
+  const has = (flag: Filters['flags'][number]) => f.flags.includes(flag)
+  const favOnly = has('fav') || view === 'fav'
+  const [key, dir] = sort.split(':') as ['score' | 'price' | 'area' | 'date', string]
+
+  return FLATS.filter((d) => {
+    const s = marks[d.id]?.s
+    return (
+      d.price <= f.max &&
+      (!f.rooms || d.rooms === Number(f.rooms)) &&
+      (['ren', 'gas', 'gen', 'brick'] as const).every((x) => !has(x) || d[x]) &&
+      (!has('chk') || d.kind) &&
+      (!favOnly || s === 'fav') &&
+      (has('gone') || s !== 'no') &&
+      (!q || `${d.name} ${d.note}`.toLowerCase().includes(q))
+    )
+  }).sort((a, b) => (a[key] > b[key] ? 1 : a[key] < b[key] ? -1 : 0) * Number(dir))
+}
