@@ -126,7 +126,8 @@ export function App() {
     onNote: (id, t) => mark(id, { t }),
   }
 
-  const activeCount = filters.flags.length + Number(filters.max !== NO_FILTERS.max) + Number(!!filters.q.trim())
+  const activeCount = filters.flags.length + Number(filters.max !== NO_FILTERS.max) + Number(!!filters.q.trim()) +
+    Number(!!filters.floorMin) + Number(!!filters.floorMax) + Number(!!filters.flMin) + Number(!!filters.days)
   const onMap = found.filter((d) => d.geo).length
   const left = current.length - limit
 

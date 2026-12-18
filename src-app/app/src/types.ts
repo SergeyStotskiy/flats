@@ -37,11 +37,18 @@ export interface Mark {
 
 export type Marks = Record<string, Mark>
 export type View = 'list' | 'map' | 'fav'
-export type Flag = 'ren' | 'gas' | 'gen' | 'brick' | 'chk' | 'fav' | 'gone'
+export type Flag = 'ren' | 'gas' | 'gen' | 'brick' | 'raw' | 'notlast' | 'geo' | 'photos' | 'chk' | 'fav' | 'gone'
 
 export interface Filters {
   rooms: '' | '2' | '3'
   max: number
+  /** flat floor range, 0 = any */
+  floorMin: number
+  floorMax: number
+  /** fewest floors in the building, 0 = any */
+  flMin: number
+  /** listed within the last N days, 0 = any */
+  days: number
   q: string
   flags: Flag[]
 }

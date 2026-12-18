@@ -1,13 +1,34 @@
-import { Button, Chip, Group, Modal, NativeSelect, Stack, Text, TextInput } from '@mantine/core'
+import { Button, Chip, Group, Modal, NativeSelect, NumberInput, Stack, Text, TextInput } from '@mantine/core'
 import type { Filters, Flag } from '../types'
+import { AGES } from '../url'
+
+/** a floor number box: empty means "any" */
+const floorInput = (label: string, value: number, set: (n: number) => void) => (
+  <NumberInput
+    label={label}
+    placeholder="любой"
+    value={value || ''}
+    onChange={(v) => set(typeof v === 'number' ? v : 0)}
+    min={1}
+    max={99}
+    allowDecimal={false}
+    allowNegative={false}
+    hideControls
+    inputMode="numeric"
+  />
+)
 
 const IMPORTANT: [Flag, string][] = [
   ['ren', 'С ремонтом'],
+  ['raw', 'Нужен ремонт'],
   ['gas', 'Есть газ'],
   ['gen', 'Свет при отключениях'],
   ['brick', 'Кирпичный дом'],
+  ['notlast', 'Не последний этаж'],
 ]
 const SHOW: [Flag, string][] = [
+  ['geo', 'Только с точкой на карте'],
+  ['photos', 'Больше 3 фото'],
   ['chk', 'Только проверенные'],
   ['fav', 'Только понравившиеся'],
   ['gone', 'И убранные тоже'],
@@ -47,6 +68,17 @@ export function FiltersDialog({ open, filters, onChange, onReset, onClose }: Pro
           value={String(filters.max)}
           onChange={(e) => onChange({ ...filters, max: Number(e.currentTarget.value) })}
           data={[75000, 65000, 55000, 45000].map((n) => ({ value: String(n), label: `${n.toLocaleString('ru')} $` }))}
+        />
+        <Group grow align="flex-start">
+          {floorInput('Этаж квартиры от', filters.floorMin, (n) => onChange({ ...filters, floorMin: n }))}
+          {floorInput('до', filters.floorMax, (n) => onChange({ ...filters, floorMax: n }))}
+        </Group>
+        {floorInput('Этажей в доме не меньше', filters.flMin, (n) => onChange({ ...filters, flMin: n }))}
+        <NativeSelect
+          label="Объявление появилось"
+          value={String(filters.days)}
+          onChange={(e) => onChange({ ...filters, days: Number(e.currentTarget.value) })}
+          data={[{ value: '0', label: 'за всё время' }, ...AGES.map((n) => ({ value: String(n), label: `за последние ${n} дн.` }))]}
         />
         {chips('Что важно', IMPORTANT)}
         {chips('Показать', SHOW)}

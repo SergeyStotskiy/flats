@@ -12,8 +12,17 @@ export interface PageState {
 }
 
 const VIEWS: View[] = ['list', 'map', 'fav']
-const FLAGS: Flag[] = ['ren', 'gas', 'gen', 'brick', 'chk', 'fav', 'gone']
+const FLAGS: Flag[] = ['ren', 'raw', 'gas', 'gen', 'brick', 'notlast', 'geo', 'photos', 'chk', 'fav', 'gone']
 const PRICES = [75000, 65000, 55000, 45000]
+export const AGES = [7, 30, 90]
+
+/** a whole floor number typed by hand; anything else means "any" */
+const floorNo = (value: string | null) => {
+  const n = Number(value)
+  return value && Number.isInteger(n) && n >= 1 && n <= 99 ? n : 0
+}
+
+const pick = (value: string | null, list: number[]) => (list.includes(Number(value)) ? Number(value) : 0)
 
 // Flat ids are listing addresses; the query gets only the listing number at the end.
 const shortId = (id: string) => id.match(/(?:-ID(\w+)\.html|(\d+)(?:\.html|\/)?)$/)?.slice(1).find(Boolean) ?? id
@@ -32,6 +41,10 @@ export function readUrl(): PageState {
     filters: {
       rooms: rooms === '2' || rooms === '3' ? rooms : '',
       max: PRICES.includes(max) ? max : NO_FILTERS.max,
+      floorMin: floorNo(p.get('floor_min')),
+      floorMax: floorNo(p.get('floor_max')),
+      flMin: floorNo(p.get('fl_min')),
+      days: pick(p.get('days'), AGES),
       q: p.get('q') ?? '',
       flags: FLAGS.filter((f) => flags.includes(f)),
     },
@@ -44,6 +57,10 @@ export function toQuery({ view, filters, sort, opened }: PageState) {
   if (view !== 'list') p.set('view', view)
   if (filters.rooms) p.set('rooms', filters.rooms)
   if (filters.max !== NO_FILTERS.max) p.set('max', String(filters.max))
+  if (filters.floorMin) p.set('floor_min', String(filters.floorMin))
+  if (filters.floorMax) p.set('floor_max', String(filters.floorMax))
+  if (filters.flMin) p.set('fl_min', String(filters.flMin))
+  if (filters.days) p.set('days', String(filters.days))
   if (filters.q) p.set('q', filters.q)
   if (filters.flags.length) p.set('with', filters.flags.join(','))
   if (sort !== SORTS[0][0]) p.set('sort', sort)
