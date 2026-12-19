@@ -62,6 +62,9 @@ export function MapView(props: Props) {
       attribution: 'Tiles &copy; Esri',
     }).addTo(m)
     pins.current = L.layerGroup().addTo(m)
+    const sizeClass = () => box.current!.classList.toggle('far', m.getZoom() < 15)
+    sizeClass()
+    m.on('zoomend', sizeClass)
     m.on('dragend zoomend', () => {
       if (!auto.current && box.current!.clientWidth) latest.current.onArea(m.getBounds())
     })
@@ -100,13 +103,17 @@ export function MapView(props: Props) {
     }
     for (const list of places.values()) {
       const [lat, lng] = list[0].geo!
-      L.circleMarker([lat, lng], {
-        radius: Math.min(10 + list.length, 17),
-        color: '#fff',
-        weight: 2,
-        fillColor: list.some((d) => props.marks[d.id]?.s === 'fav') ? '#d62d20' : '#0066cc',
-        fillOpacity: list.every((d) => d.geo![2]) ? 0.65 : 0.95,
+      const cheapest = list.reduce((a, d) => (d.price < a.price ? d : a))
+      const fav = list.some((d) => props.marks[d.id]?.s === 'fav')
+      const rough = list.every((d) => d.geo![2])
+      const more = list.length > 1 ? `<i>+${list.length - 1}</i>` : ''
+      const info = `${cheapest.rooms}к · ${cheapest.floor}/${cheapest.fl ?? "?"} эт · ${cheapest.area} м²`
+      const icon = L.divIcon({
+        className: '',
+        html: `<div class="pin${fav ? ' fav' : ''}${rough ? ' rough' : ''}"><b>${cheapest.price.toLocaleString('ru')} $</b>${more}<span>${info}</span></div>`,
+        iconSize: [0, 0],
       })
+      L.marker([lat, lng], { icon })
         .on('click', () => latest.current.onOpen(list.map((d) => d.id)))
         .addTo(layer)
     }

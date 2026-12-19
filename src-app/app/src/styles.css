@@ -28,3 +28,14 @@ body:not([data-view=map]) #side, body[data-view=map] #list { display: none; }
   #panel { top: auto; left: 0; width: auto; max-height: 70%; }
   #tabs { display: block; border-top: 1px solid var(--mantine-color-default-border); }
 }
+
+.pin { transform: translate(-50%, -100%); width: max-content; background: #fff; color: #1d1d1f; border: 2px solid #0066cc; border-radius: 8px; padding: 1px 6px; line-height: 1.2; text-align: center; box-shadow: 0 1px 4px #0005; font-size: 11px; white-space: nowrap; }
+.pin b { font-size: 13px; }
+.pin i { font-style: normal; font-weight: 700; margin-left: 4px; color: #0066cc; }
+.pin span { display: block; color: #55555a; }
+.pin.fav { border-color: #d62d20; }
+.pin.fav i { color: #d62d20; }
+.pin.rough { border-style: dashed; opacity: .85; }
+#map.far .pin span, #map.far .pin i { display: none; }
+#map.far .pin { padding: 0 4px; border-width: 1px; }
+#map.far .pin b { font-size: 11px; }
