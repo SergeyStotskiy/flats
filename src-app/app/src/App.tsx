@@ -143,7 +143,7 @@ export function App() {
             <Title order={1} fz={{ base: 20, sm: 24 }}>
               Квартиры<span className="wide"> в Киевском районе</span>
             </Title>
-            <Text id="cnt" role="status" size="sm" c="dimmed">Найдено: {current.length}. Цены на 14.12.2026</Text>
+            <Text id="cnt" role="status" size="sm" c="dimmed">Найдено: {current.length}. Список обновлён 19.12.2026</Text>
           </div>
           <ActionIcon variant="default" size="lg" aria-label="Помощь" onClick={() => setDialog('help')}>
             <IconHelp size={20} />
