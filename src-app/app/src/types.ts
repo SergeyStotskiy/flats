@@ -28,16 +28,17 @@ export interface Flat {
   gone?: boolean
 }
 
-/** What the user marked: s = favourite or removed, c = called, t = note. */
+/** What the user marked: s = favourite or removed, c = called, v = already looked at, t = note. */
 export interface Mark {
   s?: '' | 'fav' | 'no'
   c?: number
+  v?: number
   t?: string
 }
 
 export type Marks = Record<string, Mark>
 export type View = 'list' | 'map' | 'fav'
-export type Flag = 'ren' | 'gas' | 'gen' | 'brick' | 'raw' | 'notlast' | 'geo' | 'photos' | 'chk' | 'fav' | 'gone'
+export type Flag = 'ren' | 'gas' | 'gen' | 'brick' | 'raw' | 'notlast' | 'geo' | 'photos' | 'chk' | 'fav' | 'gone' | 'unseen'
 
 export interface Filters {
   rooms: '' | '2' | '3'

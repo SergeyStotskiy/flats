@@ -1,5 +1,5 @@
 # Find new flats on dom.ria that are not in data.json yet:  python3 search_ria.py
-# Writes candidates.json (raw ria fields). Odesa, 10 districts of Kievsky, 2-3 rooms, up to 75 000 $.
+# Writes candidates.json (raw ria fields). Odesa, 10 districts of Kievsky, 2-3 rooms, 75 001-95 000 $ only (the cheaper flats are already in data.json).
 # Saves after every flat, and a rerun continues where it stopped.
 import json,pathlib,re,time,urllib.request
 
@@ -8,9 +8,9 @@ H={'User-Agent':'Mozilla/5.0'}
 DISTRICTS={'Таирова':17199,'Киевский':15536,'Судостроитель':17842,'Чубаевка':17845,'Южный':20135,
            'Вузовский':20122,'Большой Фонтан':15812,'Дача Ковалёвского':17835,'Дружба':17837,'Школьный':20133}
 Q=('https://dom.ria.com/node/searchEngine/v2/?category=1&realty_type=2&operation=1&state_id=12&city_id=12'
-   '&characteristic%5B209%5D%5Bfrom%5D=2&characteristic%5B209%5D%5Bto%5D=3&characteristic%5B235%5D%5Bto%5D=75000'
+   '&characteristic%5B209%5D%5Bfrom%5D=2&characteristic%5B209%5D%5Bto%5D=3&characteristic%5B235%5D%5Bfrom%5D=75001&characteristic%5B235%5D%5Bto%5D=95000'
    '&limit=100&page=PAGE&district_id=DISTRICT')
-CUTOFF='2026-12-09'  # data.json starts here
+CUTOFF='2000-01-01'  # one-time run for the 75 001-95 000 $ band (price cap raised 2026-12-20): take every date
 KEEP=['realty_id','price','currency_type_id','rooms_count','total_square_meters','kitchen_square_meters','floor','floors_count',
       'district_name','district_id','street_name','building_number_str','latitude','longitude','publishing_date',
       'beautiful_url','description','wall_type_name','characteristics_values','city_name']

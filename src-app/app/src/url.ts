@@ -12,8 +12,7 @@ export interface PageState {
 }
 
 const VIEWS: View[] = ['list', 'map', 'fav']
-const FLAGS: Flag[] = ['ren', 'raw', 'gas', 'gen', 'brick', 'notlast', 'geo', 'photos', 'chk', 'fav', 'gone']
-const PRICES = [75000, 65000, 55000, 45000]
+const FLAGS: Flag[] = ['ren', 'raw', 'gas', 'gen', 'brick', 'notlast', 'geo', 'photos', 'chk', 'fav', 'gone', 'unseen']
 export const AGES = [7, 30, 90]
 
 /** a whole floor number typed by hand; anything else means "any" */
@@ -40,7 +39,7 @@ export function readUrl(): PageState {
     sort: SORTS.find(([value]) => value === p.get('sort'))?.[0] ?? SORTS[0][0],
     filters: {
       rooms: rooms === '2' || rooms === '3' ? rooms : '',
-      max: PRICES.includes(max) ? max : NO_FILTERS.max,
+      max: Number.isInteger(max) && max >= 1000 && max <= 1e6 ? max : NO_FILTERS.max,
       floorMin: floorNo(p.get('floor_min')),
       floorMax: floorNo(p.get('floor_max')),
       flMin: floorNo(p.get('fl_min')),

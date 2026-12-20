@@ -21,7 +21,11 @@ def rieltor(page):
     ids=[i for i in ids if i[:8]==ids[0][:8]]
     return [f'https://market-images.lunstatic.net/lun-ua/960/720/images/offers/{i}.jpg' for i in ids]
 
-SITES={'www.olx.ua':olx,'dom.ria.com':ria,'rieltor.ua':rieltor}
+def rem(page):
+    # the detail page links only the main photo of the flat
+    return re.findall(r'https://storage\.rem\.ua/rem-storage//objects/images/apartments/\d+/thumbnails/\w+\.jpg',page)
+
+SITES={'www.olx.ua':olx,'dom.ria.com':ria,'rieltor.ua':rieltor,'rem.ua':rem}
 
 def main():
     flats=json.loads((here/'data.json').read_text(encoding='utf-8'))

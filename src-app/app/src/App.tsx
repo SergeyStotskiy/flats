@@ -7,7 +7,7 @@ import { FlatCard, type CardActions } from './components/FlatCard'
 import { HelpDialog } from './components/HelpDialog'
 import { MapView } from './components/MapView'
 import { PhotoViewer } from './components/PhotoViewer'
-import { byId } from './data'
+import { byId, site } from './data'
 import { findFlats, NO_FILTERS, SORTS } from './filters'
 import type { Filters, Mark, View } from './types'
 import { readUrl, toQuery } from './url'
@@ -37,6 +37,12 @@ export function App() {
 
   const found = useMemo(() => findFlats(filters, marks, view, sort), [filters, marks, view, sort])
   const current = area ? found.filter((d) => d.geo && area.contains([d.geo[0], d.geo[1]])) : found
+  // how many of the shown flats each site has; a flat listed on two sites counts for both
+  const perSite = useMemo(() => {
+    const n = new Map<string, number>()
+    for (const d of current) for (const name of new Set(d.urls.map(site))) n.set(name, (n.get(name) ?? 0) + 1)
+    return n.size ? ` (${[...n].map(([name, c]) => `${name} ${c}`).join(', ')})` : ''
+  }, [current])
 
   const toTop = () => {
     setLimit(PAGE)
@@ -110,7 +116,12 @@ export function App() {
   }, [])
 
   const actions: CardActions = {
-    onPhoto: (id, index) => setViewing({ id, index }),
+    onPhoto: (id, index) => {
+      setViewing({ id, index })
+      mark(id, { v: 1 })
+    },
+    // no value = toggle by hand
+    onSeen: (id, seen) => mark(id, { v: (seen ?? !marks[id]?.v) ? 1 : 0 }),
     onMap: (id) => {
       setView('map')
       setOpened([id])
@@ -143,7 +154,7 @@ export function App() {
             <Title order={1} fz={{ base: 20, sm: 24 }}>
               Квартиры<span className="wide"> в Киевском районе</span>
             </Title>
-            <Text id="cnt" role="status" size="sm" c="dimmed">Найдено: {current.length}. Список обновлён 19.12.2026</Text>
+            <Text id="cnt" role="status" size="sm" c="dimmed">Найдено: {current.length}{perSite}. Список обновлён 20.12.2026</Text>
           </div>
           <ActionIcon variant="default" size="lg" aria-label="Помощь" onClick={() => setDialog('help')}>
             <IconHelp size={20} />

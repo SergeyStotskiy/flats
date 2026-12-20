@@ -1,7 +1,7 @@
 import { FLATS } from './data'
 import type { Filters, Marks, View } from './types'
 
-export const NO_FILTERS: Filters = { rooms: '', max: 75000, floorMin: 0, floorMax: 0, flMin: 0, days: 0, q: '', flags: [] }
+export const NO_FILTERS: Filters = { rooms: '', max: 95000, floorMin: 0, floorMax: 0, flMin: 0, days: 0, q: '', flags: [] }
 
 export const SORTS = [
   ['score:-1', 'Сначала лучшие'],
@@ -35,6 +35,7 @@ export function findFlats(f: Filters, marks: Marks, view: View, sort: string) {
       (!has('photos') || (d.photos?.length ?? 0) > 3) &&
       (!has('chk') || d.kind) &&
       (!favOnly || s === 'fav') &&
+      (!has('unseen') || !marks[d.id]?.v) &&
       (has('gone') || s !== 'no') &&
       (!q || `${d.name} ${d.note}`.toLowerCase().includes(q))
     )

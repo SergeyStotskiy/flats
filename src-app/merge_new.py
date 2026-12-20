@@ -21,24 +21,26 @@ def flags(text,price_m2,k,floor,fl):
 def main():
     data=json.loads((here/'data.json').read_text(encoding='utf-8'))
     texts=json.loads((here/'texts.json').read_text(encoding='utf-8'))
-    cands=json.loads((here/'candidates.json').read_text(encoding='utf-8'))
+    cands=[]  # dom.ria first, then rem.ua: a flat found on both keeps one card with two links
+    for f in ('candidates.json','candidates_rem.json'):
+        if (here/f).exists(): cands+=json.loads((here/f).read_text(encoding='utf-8'))
     ids={d['id'] for d in data}
     urls={u for d in data for u in d['urls']}
     key=lambda d:(d['rooms'],round(d['area']),d['floor'],d['fl'])
     seen={key(d):d for d in data}
     fresh=[]
     for c in cands:
-        dist=UA.get(c['district_name'])
-        if not dist or c['currency_type_id']!=1 or not c['price'] or c['price']>75000: continue
-        if c['rooms_count'] not in (2,3) or not c['total_square_meters']: continue
-        url='https://dom.ria.com/uk/'+c['beautiful_url']
+        dist=UA.get(c['district_name']) or {'Вузовський':'Вузівський'}.get(c.get('_rem_district'))  # rem.ua spelling
+        if not dist or c['currency_type_id']!=1 or not c['price'] or c['price']>95000: continue
+        if c['rooms_count'] not in (2,3) or not c['total_square_meters'] or not c['floors_count']: continue
+        url=c.get('url') or 'https://dom.ria.com/uk/'+c['beautiful_url']
         if url in urls: continue
         street=re.sub(r'\s*улица$|^улица\s*','',c['street_name'] or '').strip()
         d={'id':url,'price':c['price'],'area':c['total_square_meters'],'k':c['kitchen_square_meters'] or None,
            'floor':c['floor'],'fl':c['floors_count'],'rooms':c['rooms_count'],'date':c['publishing_date'][:10],
            'name':f"{street} {c['building_number_str'] or ''}".strip()+f'  [{dist}]','urls':[url],'_dist':dist,'_text':c['description'] or ''}
         if c['latitude'] and c['longitude']:
-            d['geo']=[float(c['latitude']),float(c['longitude']),0 if c['building_number_str'] else 1]
+            d['geo']=[float(c['latitude']),float(c['longitude']),0 if c['building_number_str'] else 1]  # 1 = street only, no house number
         else: d['geo']=None
         same=seen.get(key(d))
         if same:  # the same flat on another listing: keep one card, add the link

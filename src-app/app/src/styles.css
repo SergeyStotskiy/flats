@@ -13,6 +13,7 @@ body:not([data-view=map]) #side, body[data-view=map] #list { display: none; }
 #panel { position: absolute; top: 0; right: 0; bottom: 0; z-index: 600; width: min(440px, 100%); display: flex; flex-direction: column; }
 #panelbody { overflow: auto; }
 .card.no { opacity: .55; }
+.card.seen { opacity: .72; background: var(--mantine-color-gray-0); }
 .photo { cursor: zoom-in; display: block; width: 100%; height: 100%; object-fit: cover; }
 .count { position: absolute; right: 8px; top: 8px; pointer-events: none; }
 /* arrows appear on hover; touch screens swipe */

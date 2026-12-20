@@ -1,6 +1,6 @@
 import { Carousel } from '@mantine/carousel'
 import { Anchor, Badge, Box, Button, Card, Collapse, Group, Paper, Stack, Text, Textarea } from '@mantine/core'
-import { IconChevronDown, IconHeart, IconHeartFilled, IconMapPin, IconPhone, IconX } from '@tabler/icons-react'
+import { IconChevronDown, IconEye, IconEyeOff, IconHeart, IconHeartFilled, IconMapPin, IconPhone, IconX } from '@tabler/icons-react'
 import { useState } from 'react'
 import { money, site } from '../data'
 import type { Flat, Mark } from '../types'
@@ -10,6 +10,8 @@ export interface CardActions {
   onMap: (id: string) => void
   onFav: (id: string) => void
   onCall: (id: string) => void
+  /** the listing or a photo was opened, or the flat was marked by hand */
+  onSeen: (id: string, seen?: boolean) => void
   onRemove: (id: string) => void
   onNote: (id: string, text: string) => void
 }
@@ -100,7 +102,7 @@ export function FlatCard({ flat: d, mark: m = {}, full, ...on }: Props) {
   )
 
   return (
-    <Card component="article" withBorder shadow="xs" padding="md" className={`card ${m.s === 'no' ? 'no' : ''}`}>
+    <Card component="article" withBorder shadow="xs" padding="md" className={`card ${m.s === 'no' ? 'no' : m.v ? 'seen' : ''}`}>
       {!!d.photos?.length && (
         <Card.Section>
           <Photos flat={d} onPhoto={on.onPhoto} />
@@ -119,6 +121,7 @@ export function FlatCard({ flat: d, mark: m = {}, full, ...on }: Props) {
       <Text size="sm" c="dimmed" lineClamp={full ? undefined : 2}>{d.name}</Text>
 
       <Group gap={6} mt="xs">
+        {m.v ? <Badge color="gray" variant="filled" leftSection={<IconEye size={12} />}>Просмотрено</Badge> : <Badge color="blue" variant="filled">Новая</Badge>}
         {d.gone && <Badge color="red">Объявление снято</Badge>}
         {d.kind === 'ok' && <Badge color="green" variant="light">Проверено</Badge>}
         {d.kind === 'bad' && <Badge color="red" variant="light">Осторожно</Badge>}
@@ -130,7 +133,7 @@ export function FlatCard({ flat: d, mark: m = {}, full, ...on }: Props) {
 
       <Box mt="auto" pt="sm">
         <Group gap="xs" grow>
-          <Button component="a" href={d.urls[0]} target="_blank" rel="noopener">Объявление</Button>
+          <Button component="a" href={d.urls[0]} target="_blank" rel="noopener" onClick={() => on.onSeen(d.id, true)}>Объявление</Button>
           {!full && d.geo && (
             <Button variant="light" leftSection={<IconMapPin size={18} />} onClick={() => on.onMap(d.id)}>На карте</Button>
           )}
@@ -138,6 +141,9 @@ export function FlatCard({ flat: d, mark: m = {}, full, ...on }: Props) {
         <Group gap={2} mt="xs" justify="space-between" wrap="wrap">
           <Button size="compact-sm" variant={m.s === 'fav' ? 'light' : 'subtle'} color={m.s === 'fav' ? 'red' : 'gray'} aria-pressed={m.s === 'fav'} leftSection={m.s === 'fav' ? <IconHeartFilled size={16} /> : <IconHeart size={16} />} onClick={() => on.onFav(d.id)}>
             Нравится
+          </Button>
+          <Button size="compact-sm" variant={m.v ? 'light' : 'subtle'} color={m.v ? 'blue' : 'gray'} aria-pressed={!!m.v} leftSection={m.v ? <IconEye size={16} /> : <IconEyeOff size={16} />} onClick={() => on.onSeen(d.id)}>
+            Смотрели
           </Button>
           <Button size="compact-sm" variant={m.c ? 'light' : 'subtle'} color={m.c ? 'green' : 'gray'} aria-pressed={!!m.c} leftSection={<IconPhone size={16} />} onClick={() => on.onCall(d.id)}>
             Звонили

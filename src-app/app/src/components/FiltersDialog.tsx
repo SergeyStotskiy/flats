@@ -1,5 +1,6 @@
 import { Button, Chip, Group, Modal, NativeSelect, NumberInput, Stack, Text, TextInput } from '@mantine/core'
 import type { Filters, Flag } from '../types'
+import { NO_FILTERS } from '../filters'
 import { AGES } from '../url'
 
 /** a floor number box: empty means "any" */
@@ -30,6 +31,7 @@ const SHOW: [Flag, string][] = [
   ['geo', 'Только с точкой на карте'],
   ['photos', 'Больше 3 фото'],
   ['chk', 'Только проверенные'],
+  ['unseen', 'Только не просмотренные'],
   ['fav', 'Только понравившиеся'],
   ['gone', 'И убранные тоже'],
 ]
@@ -63,11 +65,18 @@ export function FiltersDialog({ open, filters, onChange, onReset, onClose }: Pro
   return (
     <Modal opened={open} onClose={onClose} title="Фильтры" centered size="lg">
       <Stack>
-        <NativeSelect
-          label="Цена не дороже"
-          value={String(filters.max)}
-          onChange={(e) => onChange({ ...filters, max: Number(e.currentTarget.value) })}
-          data={[75000, 65000, 55000, 45000].map((n) => ({ value: String(n), label: `${n.toLocaleString('ru')} $` }))}
+        <NumberInput
+          label="Цена не дороже, $"
+          value={filters.max}
+          onChange={(v) => onChange({ ...filters, max: typeof v === 'number' && v > 0 ? v : NO_FILTERS.max })}
+          min={1000}
+          max={1e6}
+          step={5000}
+          thousandSeparator=" "
+          allowDecimal={false}
+          allowNegative={false}
+          hideControls
+          inputMode="numeric"
         />
         <Group grow align="flex-start">
           {floorInput('Этаж квартиры от', filters.floorMin, (n) => onChange({ ...filters, floorMin: n }))}

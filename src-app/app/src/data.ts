@@ -18,6 +18,6 @@ export const FLATS = (raw as unknown as Flat[])
 export const byId = new Map(FLATS.map((d) => [d.id, d]))
 
 export const site = (url: string) =>
-  url.includes('olx.') ? 'OLX' : url.includes('ria') ? 'DOM.RIA' : 'rieltor.ua'
+  url.includes('olx.') ? 'OLX' : url.includes('rem.ua') ? 'REM.ua' : url.includes('ria') ? 'DOM.RIA' : 'rieltor.ua'
 
 export const money = (n: number) => `${n.toLocaleString('ru')} $`
