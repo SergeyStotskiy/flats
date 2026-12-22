@@ -1,2 +1,19 @@
 __pycache__
 .omc
+
+# dependencies and build output (the root index.html is the site: keep it)
+node_modules/
+dist/
+
+# secrets
+.env
+.env.*
+!.env.example
+
+# tool folders
+.playwright-mcp
+
+# backups and temporary data
+*.bak-*
+candidates*.json
+.rem_pages.json
