@@ -1,7 +1,7 @@
 # Database schema
 
 The files in `src-app/migrations/` are the source of truth. Update this diagram with each migration.
-Current as of `002_flat_details.sql`.
+Current as of `004_flat_cards_view.sql`.
 
 ```mermaid
 erDiagram
@@ -44,6 +44,7 @@ erDiagram
         text note "optional"
         text kind "optional"
         boolean pick
+        text original_name "name as in data.json"
     }
     listings {
         int id PK
@@ -56,6 +57,7 @@ erDiagram
         timestamptz first_seen
         timestamptz last_seen
         timestamptz removed_at "optional"
+        smallint position "order of the links"
     }
     photos {
         int flat_id PK, FK
@@ -63,5 +65,7 @@ erDiagram
         text url
     }
 ```
+
+The view `flat_cards` joins these tables into one row per listed flat; `GET /flats` reads it.
 
 `schema_migrations` (name, applied_at) is used by `migrate.py` and is not part of the model.

@@ -4,6 +4,9 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "dev:api": "VITE_API_URL=/api vite",
+    "test": "node --test test/stats.test.mjs",
+    "test:parity": "node --test test/parity.test.mjs",
     "build": "tsc --noEmit && vite build && cp dist/index.html ../../index.html"
   },
   "dependencies": {

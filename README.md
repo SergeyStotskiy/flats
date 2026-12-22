@@ -17,10 +17,24 @@ python3 import_data.py      # load data.json, photos.json and texts.json
 
 Both scripts can be run again safely.
 
+## Run the API and the app
+
+You need Node 22.22.3 or newer (some Nest tools ask for it; 22.18 works with warnings).
+
+```
+cd src-app/api && npm ci && npm run build && node dist/main.js   # http://127.0.0.1:3000/docs is Swagger
+cd src-app/app && npm ci && npm run dev:api                     # in a second terminal
+```
+
+`npm run dev` and `npm run build` still use the data files and need no API.
+
 ## Tests
 
 ```
-cd src-app && python3 -m unittest -v
+cd src-app && python3 -m unittest -v   # import
+cd src-app/api && npm test               # API, against a real PostgreSQL
+cd src-app/app && npm test                # page calculations
+cd src-app/app && npm run test:parity    # API gives the same results as the page; needs the API running
 ```
 
-The database container must be running. The tests use their own database, `flats_test`.
+The database container must be running. The tests use their own databases, `flats_test` and `flats_test_api`.

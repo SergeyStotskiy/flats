@@ -2,7 +2,8 @@ import { Carousel } from '@mantine/carousel'
 import { Anchor, Badge, Box, Button, Card, Collapse, Group, Paper, Stack, Text, Textarea } from '@mantine/core'
 import { IconChevronDown, IconEye, IconEyeOff, IconHeart, IconHeartFilled, IconMapPin, IconPhone, IconX } from '@tabler/icons-react'
 import { useState } from 'react'
-import { money, site } from '../data'
+import { FLATS, money, site } from '../data'
+import { districtMedians, fromMedian, listedAgo } from '../stats'
 import type { Flat, Mark } from '../types'
 
 export interface CardActions {
@@ -23,6 +24,9 @@ const TAGS = [
   ['gen', 'Генератор'],
   ['brick', 'Кирпич'],
 ] as const
+
+// computed once, when the first card is drawn: the flats are loaded by then
+let medians: Map<string, number> | undefined
 
 interface Props extends CardActions {
   flat: Flat
@@ -62,6 +66,9 @@ export function FlatCard({ flat: d, mark: m = {}, full, ...on }: Props) {
   // open by default only if there already was a note when the card appeared
   const [open, setOpen] = useState(!!m.t)
 
+  medians ??= districtMedians(FLATS)
+  const compared = fromMedian(d, medians)
+
   const details = (
     <Stack gap="xs" mt="xs">
       <Textarea aria-label="Заметка" placeholder="Что сказали по телефону, впечатления" autosize minRows={3} value={m.t ?? ''} onChange={(e) => on.onNote(d.id, e.currentTarget.value)} />
@@ -70,7 +77,7 @@ export function FlatCard({ flat: d, mark: m = {}, full, ...on }: Props) {
       <Text size="xs" c="dimmed">Объявление от {d.date} ({site(d.urls[0])}).</Text>
       <Paper withBorder p="sm" mt="xs">
         <Group justify="space-between" gap="xs">
-          <Text fw={600}>Мнение о квартире от ИИ</Text>
+          <Text fw={600}>Оценка по цене и тексту объявления</Text>
           <Badge size="lg" variant="light">{d.score} из 100</Badge>
         </Group>
         {d.note && d.kind !== 'bad' && <Text size="sm" mt="xs">{d.note}</Text>}
@@ -113,12 +120,14 @@ export function FlatCard({ flat: d, mark: m = {}, full, ...on }: Props) {
         <Text fz={26} fw={700} lh={1.2}>{money(d.price)}</Text>
         <Text size="sm" c="dimmed">{money(d.pm)} за м²</Text>
       </Group>
+      {compared && <Text size="sm" ta="right" c="dimmed">{compared}</Text>}
       <Text fw={600}>
         {d.rooms} комнаты · {d.area} м² · этаж {d.floor}
         {d.fl ? ` из ${d.fl}` : ''}
       </Text>
       <Text size="sm">Кухня {d.k ? `${d.k} м²` : 'не указана'}</Text>
       <Text size="sm" c="dimmed" lineClamp={full ? undefined : 2}>{d.name}</Text>
+      <Text size="sm" c="dimmed">Объявление появилось {listedAgo(d.date)}</Text>
 
       <Group gap={6} mt="xs">
         {m.v ? <Badge color="gray" variant="filled" leftSection={<IconEye size={12} />}>Просмотрено</Badge> : <Badge color="blue" variant="filled">Новая</Badge>}

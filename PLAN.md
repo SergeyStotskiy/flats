@@ -55,7 +55,7 @@ One flat can have several listings. This keeps every link and price, and lets a 
 
 - [x] **1. Git and database.** Add `.gitignore` (no dumps, backups or secrets), write migrations, import `data.json`, `photos.json`, `texts.json`.
       Done when: the number of flats in the database matches `data.json`, the old IDs are kept, and running the import twice adds nothing.
-- [ ] **2. `GET /flats`** with filters and pagination; React reads from the API. Group map markers.
+- [x] **2. `GET /flats`** with filters and pagination; React reads from the API. Group map markers.
       Done when: the app shows the same results as the old page for the same filters.
 - [ ] **3. Family accounts, favourites, comments.** Add an export button for marks to the old page first.
       Done when: my marks are in the database and visible on a second device.
@@ -82,4 +82,4 @@ Keep the old HTML build working until step 3 is done.
 
 ## Next action
 
-Step 2: `GET /flats` with filters and pagination.
+Step 3: family accounts, favourites, comments.

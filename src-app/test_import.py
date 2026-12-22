@@ -27,6 +27,10 @@ class RecordTest(unittest.TestCase):
         self.assertEqual((main['source'],main['price'],main['description']),('dom.ria.com',50000,'text'))
         self.assertEqual((other['source'],other['price'],other['description']),('olx.ua',None,None))
 
+    def test_links_keep_their_order_and_removal(self):
+        listings=record(FLAT,[],None,gone=True)['listings']
+        self.assertEqual([(l['position'],l['removed']) for l in listings],[(0,True),(1,True)])
+
     def test_missing_location(self):
         r=record({**FLAT,'geo':None},[],None)
         self.assertEqual((r['latitude'],r['longitude'],r['approximate_location']),(None,None,False))
@@ -61,6 +65,10 @@ class ImportTest(unittest.TestCase):
     def test_every_link_and_photo_is_imported(self):
         self.assertEqual(self.first['listings'],sum(len(r['listings']) for r in self.records))
         self.assertEqual(self.first['photos'],sum(len(r['photos']) for r in self.records))
+
+    def test_listings_of_gone_flats_are_marked_removed(self):
+        removed=psql('SELECT count(*) FROM listings WHERE removed_at IS NOT NULL;',TEST_DB)
+        self.assertEqual(int(removed),sum(l['removed'] for r in self.records for l in r['listings']))
 
     def test_second_import_adds_nothing(self):
         self.assertEqual(counts(TEST_DB),self.first)

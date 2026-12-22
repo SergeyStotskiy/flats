@@ -25,7 +25,6 @@ const pick = (value: string | null, list: number[]) => (list.includes(Number(val
 
 // Flat ids are listing addresses; the query gets only the listing number at the end.
 const shortId = (id: string) => id.match(/(?:-ID(\w+)\.html|(\d+)(?:\.html|\/)?)$/)?.slice(1).find(Boolean) ?? id
-const fullId = new Map(FLATS.map((d) => [shortId(d.id), d.id]))
 
 /** anything unknown in the address falls back to the default */
 export function readUrl(): PageState {
@@ -34,11 +33,13 @@ export function readUrl(): PageState {
   const rooms = p.get('rooms')
   const max = Number(p.get('max'))
   const flags = (p.get('with') ?? '').split(',')
+  const fullId = new Map(FLATS.map((d) => [shortId(d.id), d.id]))
   return {
     view,
     sort: SORTS.find(([value]) => value === p.get('sort'))?.[0] ?? SORTS[0][0],
     filters: {
       rooms: rooms === '2' || rooms === '3' ? rooms : '',
+      district: FLATS.find((d) => d.district === p.get('district'))?.district ?? '',
       max: Number.isInteger(max) && max >= 1000 && max <= 1e6 ? max : NO_FILTERS.max,
       floorMin: floorNo(p.get('floor_min')),
       floorMax: floorNo(p.get('floor_max')),
@@ -55,6 +56,7 @@ export function toQuery({ view, filters, sort, opened }: PageState) {
   const p = new URLSearchParams()
   if (view !== 'list') p.set('view', view)
   if (filters.rooms) p.set('rooms', filters.rooms)
+  if (filters.district) p.set('district', filters.district)
   if (filters.max !== NO_FILTERS.max) p.set('max', String(filters.max))
   if (filters.floorMin) p.set('floor_min', String(filters.floorMin))
   if (filters.floorMax) p.set('floor_max', String(filters.floorMax))

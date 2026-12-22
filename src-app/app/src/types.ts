@@ -9,6 +9,7 @@ export interface Flat {
   rooms: number
   date: string
   name: string
+  district: string | null
   urls: string[]
   score: number
   why: string
@@ -42,6 +43,8 @@ export type Flag = 'ren' | 'gas' | 'gen' | 'brick' | 'raw' | 'notlast' | 'geo' |
 
 export interface Filters {
   rooms: '' | '2' | '3'
+  /** '' = any */
+  district: string
   max: number
   /** flat floor range, 0 = any */
   floorMin: number

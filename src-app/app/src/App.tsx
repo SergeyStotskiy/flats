@@ -8,9 +8,10 @@ import { HelpDialog } from './components/HelpDialog'
 import { MapView } from './components/MapView'
 import { PhotoViewer } from './components/PhotoViewer'
 import { byId, site } from './data'
-import { findFlats, NO_FILTERS, SORTS } from './filters'
+import { NO_FILTERS, SORTS } from './filters'
 import type { Filters, Mark, View } from './types'
 import { readUrl, toQuery } from './url'
+import { useFound } from './useFound'
 import { useMarks } from './useMarks'
 
 const PAGE = 15
@@ -35,7 +36,9 @@ export function App() {
   const [removed, setRemoved] = useState<{ id: string; before: Mark['s'] } | null>(null)
   const listRef = useRef<HTMLDivElement>(null)
 
-  const found = useMemo(() => findFlats(filters, marks, view, sort), [filters, marks, view, sort])
+  const { found, stale, error } = useFound(filters, marks, view, sort)
+  // what to do with the map when the flats for the new state are here
+  const [pending, setPending] = useState<'filter' | 'restore' | null>('restore')
   const current = area ? found.filter((d) => d.geo && area.contains([d.geo[0], d.geo[1]])) : found
   // how many of the shown flats each site has; a flat listed on two sites counts for both
   const perSite = useMemo(() => {
@@ -50,23 +53,30 @@ export function App() {
   }
 
   /** after a filter change keep the opened flat if it still matches, else refit the map */
-  const refilter = (nextFilters: Filters, nextView: View) => {
-    const ids = new Set(findFlats(nextFilters, marks, nextView, sort).map((d) => d.id))
-    const kept = opened.filter((id) => ids.has(id))
+  const refilter = () => {
     setArea(null)
-    setOpened(kept)
-    if (!kept.length) setFitToken((n) => n + 1)
+    setPending('filter')
     toTop()
   }
 
+  useEffect(() => {
+    if (!pending || stale) return
+    const ids = new Set(found.map((d) => d.id))
+    // a shared link may open a flat that the filters would hide
+    const kept = pending === 'filter' ? opened.filter((id) => ids.has(id)) : opened
+    setOpened(kept)
+    if (!kept.length) setFitToken((n) => n + 1)
+    setPending(null)
+  }, [pending, stale, found, opened])
+
   const changeFilters = (next: Filters) => {
     setFilters(next)
-    refilter(next, view)
+    refilter()
   }
 
   const changeView = (next: View) => {
     setView(next)
-    if ((view === 'fav') !== (next === 'fav')) refilter(filters, next)
+    if ((view === 'fav') !== (next === 'fav')) refilter()
     else toTop()
   }
 
@@ -95,7 +105,7 @@ export function App() {
       setOpened(s.opened)
       setArea(null)
       setLimit(PAGE)
-      if (!s.opened.length) setFitToken((n) => n + 1)
+      setPending('restore')
     }
     addEventListener('popstate', restore)
     return () => removeEventListener('popstate', restore)
@@ -137,7 +147,7 @@ export function App() {
     onNote: (id, t) => mark(id, { t }),
   }
 
-  const activeCount = filters.flags.length + Number(filters.max !== NO_FILTERS.max) + Number(!!filters.q.trim()) +
+  const activeCount = filters.flags.length + Number(!!filters.district) + Number(filters.max !== NO_FILTERS.max) + Number(!!filters.q.trim()) +
     Number(!!filters.floorMin) + Number(!!filters.floorMax) + Number(!!filters.flMin) + Number(!!filters.days)
   const onMap = found.filter((d) => d.geo).length
   const left = current.length - limit
@@ -180,13 +190,13 @@ export function App() {
           {area && (
             <Group id="areabar" justify="space-between" mb="sm">
               <Text fw={600}>Только из видимой части карты: {current.length} из {found.length}</Text>
-              <Button variant="default" onClick={() => refilter(filters, view)}>Показать все</Button>
+              <Button variant="default" onClick={refilter}>Показать все</Button>
             </Group>
           )}
           <SimpleGrid id="cards" type="container" cols={{ base: 1, '640px': 2, '960px': 3, '1320px': 4, '1800px': 5, '2300px': 6 }}>
             {current.slice(0, limit).map((d) => <FlatCard key={d.id} flat={d} mark={marks[d.id]} {...actions} />)}
           </SimpleGrid>
-          {!current.length && <Card withBorder><Text>Таких квартир нет. Измените фильтры.</Text></Card>}
+          {!current.length && <Card withBorder><Text>{error ? `Не удалось получить квартиры: ${error}` : stale ? 'Загрузка…' : 'Таких квартир нет. Измените фильтры.'}</Text></Card>}
           {left > 0 && <Button id="more" variant="light" fullWidth mt="md" onClick={() => setLimit(limit + PAGE)}>Показать ещё (осталось {left})</Button>}
         </Box>
 

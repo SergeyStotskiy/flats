@@ -17,3 +17,6 @@ dist/
 *.bak-*
 candidates*.json
 .rem_pages.json
+
+# IDE settings
+.idea/

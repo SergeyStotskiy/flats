@@ -2,6 +2,7 @@ import { Button, Chip, Group, Modal, NativeSelect, NumberInput, Stack, Text, Tex
 import type { Filters, Flag } from '../types'
 import { NO_FILTERS } from '../filters'
 import { AGES } from '../url'
+import { FLATS } from '../data'
 
 /** a floor number box: empty means "any" */
 const floorInput = (label: string, value: number, set: (n: number) => void) => (
@@ -62,6 +63,8 @@ export function FiltersDialog({ open, filters, onChange, onReset, onClose }: Pro
     </div>
   )
 
+  const districts = [...new Set(FLATS.flatMap((d) => d.district ?? []))].sort((x, y) => x.localeCompare(y, 'uk'))
+
   return (
     <Modal opened={open} onClose={onClose} title="Фильтры" centered size="lg">
       <Stack>
@@ -77,6 +80,12 @@ export function FiltersDialog({ open, filters, onChange, onReset, onClose }: Pro
           allowNegative={false}
           hideControls
           inputMode="numeric"
+        />
+        <NativeSelect
+          label="Район"
+          value={filters.district}
+          onChange={(e) => onChange({ ...filters, district: e.currentTarget.value })}
+          data={[{ value: '', label: 'все районы' }, ...districts.map((name) => ({ value: name, label: name }))]}
         />
         <Group grow align="flex-start">
           {floorInput('Этаж квартиры от', filters.floorMin, (n) => onChange({ ...filters, floorMin: n }))}
