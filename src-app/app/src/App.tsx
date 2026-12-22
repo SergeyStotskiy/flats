@@ -1,9 +1,21 @@
-import { ActionIcon, Box, Button, Card, Group, NativeSelect, Paper, SegmentedControl, SimpleGrid, Text, Title } from '@mantine/core'
+import {
+  ActionIcon,
+  Box,
+  Button,
+  Card,
+  Group,
+  NativeSelect,
+  Paper,
+  SegmentedControl,
+  SimpleGrid,
+  Text,
+  Title,
+} from '@mantine/core'
 import { IconAdjustments, IconHelp } from '@tabler/icons-react'
 import type { LatLngBounds } from 'leaflet'
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { FiltersDialog } from './components/FiltersDialog'
-import { FlatCard, type CardActions } from './components/FlatCard'
+import { type CardActions, FlatCard } from './components/FlatCard'
 import { HelpDialog } from './components/HelpDialog'
 import { MapView } from './components/MapView'
 import { PhotoViewer } from './components/PhotoViewer'
@@ -15,8 +27,16 @@ import { useFound } from './useFound'
 import { useMarks } from './useMarks'
 
 const PAGE = 15
-const VIEWS: [View, string][] = [['list', 'Список'], ['map', 'Карта'], ['fav', 'Нравятся']]
-const ROOMS: [Filters['rooms'], string][] = [['', 'Все'], ['2', '2 комнаты'], ['3', '3 комнаты']]
+const VIEWS: [View, string][] = [
+  ['list', 'Список'],
+  ['map', 'Карта'],
+  ['fav', 'Нравятся'],
+]
+const ROOMS: [Filters['rooms'], string][] = [
+  ['', 'Все'],
+  ['2', '2 комнаты'],
+  ['3', '3 комнаты'],
+]
 
 export function App() {
   const [marks, mark] = useMarks()
@@ -147,13 +167,26 @@ export function App() {
     onNote: (id, t) => mark(id, { t }),
   }
 
-  const activeCount = filters.flags.length + Number(!!filters.district) + Number(filters.max !== NO_FILTERS.max) + Number(!!filters.q.trim()) +
-    Number(!!filters.floorMin) + Number(!!filters.floorMax) + Number(!!filters.flMin) + Number(!!filters.days)
+  const activeCount =
+    filters.flags.length +
+    Number(!!filters.district) +
+    Number(filters.max !== NO_FILTERS.max) +
+    Number(!!filters.q.trim()) +
+    Number(!!filters.floorMin) +
+    Number(!!filters.floorMax) +
+    Number(!!filters.flMin) +
+    Number(!!filters.days)
   const onMap = found.filter((d) => d.geo).length
   const left = current.length - limit
 
   const viewSwitch = (fullWidth?: boolean) => (
-    <SegmentedControl fullWidth={fullWidth} aria-label="Вид" value={view} onChange={(v) => changeView(v as View)} data={VIEWS.map(([value, label]) => ({ value, label }))} />
+    <SegmentedControl
+      fullWidth={fullWidth}
+      aria-label="Вид"
+      value={view}
+      onChange={(v) => changeView(v as View)}
+      data={VIEWS.map(([value, label]) => ({ value, label }))}
+    />
   )
 
   return (
@@ -164,7 +197,10 @@ export function App() {
             <Title order={1} fz={{ base: 20, sm: 24 }}>
               Квартиры<span className="wide"> в Киевском районе</span>
             </Title>
-            <Text id="cnt" role="status" size="sm" c="dimmed">Найдено: {current.length}{perSite}. Список обновлён 20.12.2026</Text>
+            <Text id="cnt" role="status" size="sm" c="dimmed">
+              Найдено: {current.length}
+              {perSite}. Список обновлён 20.12.2026
+            </Text>
           </div>
           <ActionIcon variant="default" size="lg" aria-label="Помощь" onClick={() => setDialog('help')}>
             <IconHelp size={20} />
@@ -178,7 +214,15 @@ export function App() {
             onChange={(v) => changeFilters({ ...filters, rooms: (v === 'all' ? '' : v) as Filters['rooms'] })}
             data={ROOMS.map(([value, label]) => ({ value: value || 'all', label }))}
           />
-          <NativeSelect aria-label="Порядок" value={sort} onChange={(e) => { setSort(e.currentTarget.value); toTop() }} data={SORTS.map(([value, label]) => ({ value, label }))} />
+          <NativeSelect
+            aria-label="Порядок"
+            value={sort}
+            onChange={(e) => {
+              setSort(e.currentTarget.value)
+              toTop()
+            }}
+            data={SORTS.map(([value, label]) => ({ value, label }))}
+          />
           <Button variant="default" leftSection={<IconAdjustments size={18} />} onClick={() => setDialog('filters')}>
             Фильтры{activeCount ? ` · ${activeCount}` : ''}
           </Button>
@@ -189,15 +233,39 @@ export function App() {
         <Box id="list" aria-label="Список квартир" ref={listRef} p="md">
           {area && (
             <Group id="areabar" justify="space-between" mb="sm">
-              <Text fw={600}>Только из видимой части карты: {current.length} из {found.length}</Text>
-              <Button variant="default" onClick={refilter}>Показать все</Button>
+              <Text fw={600}>
+                Только из видимой части карты: {current.length} из {found.length}
+              </Text>
+              <Button variant="default" onClick={refilter}>
+                Показать все
+              </Button>
             </Group>
           )}
-          <SimpleGrid id="cards" type="container" cols={{ base: 1, '640px': 2, '960px': 3, '1320px': 4, '1800px': 5, '2300px': 6 }}>
-            {current.slice(0, limit).map((d) => <FlatCard key={d.id} flat={d} mark={marks[d.id]} {...actions} />)}
+          <SimpleGrid
+            id="cards"
+            type="container"
+            cols={{ base: 1, '640px': 2, '960px': 3, '1320px': 4, '1800px': 5, '2300px': 6 }}
+          >
+            {current.slice(0, limit).map((d) => (
+              <FlatCard key={d.id} flat={d} mark={marks[d.id]} {...actions} />
+            ))}
           </SimpleGrid>
-          {!current.length && <Card withBorder><Text>{error ? `Не удалось получить квартиры: ${error}` : stale ? 'Загрузка…' : 'Таких квартир нет. Измените фильтры.'}</Text></Card>}
-          {left > 0 && <Button id="more" variant="light" fullWidth mt="md" onClick={() => setLimit(limit + PAGE)}>Показать ещё (осталось {left})</Button>}
+          {!current.length && (
+            <Card withBorder>
+              <Text>
+                {error
+                  ? `Не удалось получить квартиры: ${error}`
+                  : stale
+                    ? 'Загрузка…'
+                    : 'Таких квартир нет. Измените фильтры.'}
+              </Text>
+            </Card>
+          )}
+          {left > 0 && (
+            <Button id="more" variant="light" fullWidth mt="md" onClick={() => setLimit(limit + PAGE)}>
+              Показать ещё (осталось {left})
+            </Button>
+          )}
         </Box>
 
         <section id="side" aria-label="Карта">
@@ -209,41 +277,71 @@ export function App() {
             focus={focus}
             locked={!!area}
             onOpen={setOpened}
-            onArea={(bounds) => { setArea(bounds); setLimit(PAGE) }}
+            onArea={(bounds) => {
+              setArea(bounds)
+              setLimit(PAGE)
+            }}
           />
           <Paper id="legend" shadow="sm" px="sm" py={6} withBorder>
             <Text size="sm">
-              {area ? `Видно на карте: ${current.length}` : `Отмечено квартир: ${onMap}`} из {found.length}. Синие: квартиры, красные: понравились. Место примерное.
+              {area ? `Видно на карте: ${current.length}` : `Отмечено квартир: ${onMap}`} из {found.length}. Синие:
+              квартиры, красные: понравились. Место примерное.
             </Text>
           </Paper>
           {!!opened.length && (
             <Paper component="aside" id="panel" aria-label="Подробности о квартире" shadow="xl" radius={0} withBorder>
               <Group justify="space-between" px="md" py="xs">
                 <Text fw={600}>{opened.length > 1 ? `Квартир в этом месте: ${opened.length}` : 'О квартире'}</Text>
-                <Button variant="default" size="compact-md" onClick={() => setOpened([])}>Закрыть</Button>
+                <Button variant="default" size="compact-md" onClick={() => setOpened([])}>
+                  Закрыть
+                </Button>
               </Group>
               <Box id="panelbody" key={opened.join()} px="md" pb="md">
-                {opened.map((id) => <Box key={id} mb="sm"><FlatCard full flat={byId.get(id)!} mark={marks[id]} {...actions} /></Box>)}
+                {opened.map((id) => (
+                  <Box key={id} mb="sm">
+                    <FlatCard full flat={byId.get(id)!} mark={marks[id]} {...actions} />
+                  </Box>
+                ))}
               </Box>
             </Paper>
           )}
         </section>
       </main>
 
-      <Box component="nav" id="tabs" aria-label="Разделы" p="xs">{viewSwitch(true)}</Box>
+      <Box component="nav" id="tabs" aria-label="Разделы" p="xs">
+        {viewSwitch(true)}
+      </Box>
 
       {removed && (
         <Paper id="toast" role="status" shadow="md" withBorder p="xs" pl="md">
           <Group gap="md" wrap="nowrap">
             <Text>Квартира убрана</Text>
-            <Button size="compact-md" onClick={() => { mark(removed.id, { s: removed.before }); setRemoved(null) }}>Вернуть</Button>
+            <Button
+              size="compact-md"
+              onClick={() => {
+                mark(removed.id, { s: removed.before })
+                setRemoved(null)
+              }}
+            >
+              Вернуть
+            </Button>
           </Group>
         </Paper>
       )}
 
-      <FiltersDialog open={dialog === 'filters'} filters={filters} onChange={changeFilters} onReset={() => changeFilters({ ...NO_FILTERS, rooms: filters.rooms })} onClose={() => setDialog(null)} />
+      <FiltersDialog
+        open={dialog === 'filters'}
+        filters={filters}
+        onChange={changeFilters}
+        onReset={() => changeFilters({ ...NO_FILTERS, rooms: filters.rooms })}
+        onClose={() => setDialog(null)}
+      />
       <HelpDialog open={dialog === 'help'} marks={marks} onClose={() => setDialog(null)} />
-      <PhotoViewer flat={viewing ? byId.get(viewing.id) : undefined} start={viewing?.index ?? 0} onClose={() => setViewing(null)} />
+      <PhotoViewer
+        flat={viewing ? byId.get(viewing.id) : undefined}
+        start={viewing?.index ?? 0}
+        onClose={() => setViewing(null)}
+      />
     </>
   )
 }

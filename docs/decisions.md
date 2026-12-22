@@ -28,3 +28,11 @@
 
 Four flats have under 350 $ per m² (wrong area or price in the source data, or a room in a communal flat).
 They come first when sorting by price per m². To fix with the collectors (step 8).
+
+## Code quality (2026-12-22)
+
+- **Biome** lints and formats TypeScript and CSS. **Ruff** only finds errors and likely bugs: the collectors keep their compact style.
+- **`useImportType` is off for `api/`:** `import type` would remove what NestJS needs to inject dependencies.
+- **Off:** non-null assertions and `!important`. **Warnings only:** hook dependencies and keyboard access in the older React code.
+- **CI** starts PostgreSQL with the same Compose file and the example `.env`.
+- **Knip** finds unused code. **Complexity** is only reported, not failed: `FlatCard`, `MapView`, `App` and two collectors are over the limit today.

@@ -1,0 +1,13 @@
+{
+  "name": "flats-tools",
+  "private": true,
+  "scripts": {
+    "lint": "biome check",
+    "format": "biome check --write",
+    "knip": "knip --directory app && knip --directory api"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.11",
+    "knip": "6.57.0"
+  }
+}

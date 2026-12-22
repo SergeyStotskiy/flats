@@ -1,5 +1,5 @@
-import photos from '../../photos.json'
 import raw from '../../data.json'
+import photos from '../../photos.json'
 import texts from '../../texts.json'
 import { fetchFlats } from './api'
 import type { Flat } from './types'

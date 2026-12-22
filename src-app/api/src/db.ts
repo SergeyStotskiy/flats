@@ -1,6 +1,6 @@
-import { Global, Inject, Module, OnModuleDestroy } from '@nestjs/common'
 import { existsSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
+import { Global, Inject, Module, OnModuleDestroy } from '@nestjs/common'
 import pg from 'pg'
 
 export const DB = Symbol('DB')

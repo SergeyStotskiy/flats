@@ -28,6 +28,19 @@ cd src-app/app && npm ci && npm run dev:api                     # in a second te
 
 `npm run dev` and `npm run build` still use the data files and need no API.
 
+## Code quality
+
+```
+cd src-app && npm ci && npm run lint       # TypeScript, CSS: Biome
+cd src-app && npm run format               # apply safe fixes and formatting
+cd src-app && npm run knip                 # unused files, exports and packages; needs npm ci in app and api
+cd src-app && python3 -m venv .venv && .venv/bin/pip install -r requirements-dev.txt
+cd src-app && .venv/bin/ruff check .       # Python
+cd src-app && .venv/bin/ruff check --select C901 --exit-zero .   # complex functions
+```
+
+GitHub Actions (`.github/workflows/check.yml`) runs these and all the tests on every push.
+
 ## Tests
 
 ```

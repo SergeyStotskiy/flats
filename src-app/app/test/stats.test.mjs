@@ -13,7 +13,11 @@ after(() => vite.close())
 const flats = (district, ...prices) => prices.map((pm) => ({ district, pm }))
 
 test('median per district, only with enough flats', () => {
-  const medians = stats.districtMedians([...flats('A', 900, 700, 800, 1000, 600), ...flats('B', 500), ...flats(null, 1)])
+  const medians = stats.districtMedians([
+    ...flats('A', 900, 700, 800, 1000, 600),
+    ...flats('B', 500),
+    ...flats(null, 1),
+  ])
   assert.deepEqual([...medians], [['A', 800]])
 })
 

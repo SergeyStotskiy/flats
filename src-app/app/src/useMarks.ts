@@ -6,13 +6,16 @@ const KEY = 'odesa-flats'
 
 function load(): Marks {
   try {
-    const marks = (JSON.parse(localStorage.getItem(KEY) ?? '{}') || {}) as Record<string, any>
+    const marks = (JSON.parse(localStorage.getItem(KEY) ?? '{}') || {}) as Record<
+      string,
+      Omit<Mark, 's'> & { s?: string }
+    >
     for (const m of Object.values(marks))
       if (m.s === 'seen') {
         m.c = 1
         m.s = ''
       }
-    return marks
+    return marks as Marks
   } catch {
     return {}
   }
@@ -29,8 +32,7 @@ export function useMarks() {
     }
   }, [marks])
 
-  const update = (id: string, patch: Mark) =>
-    setMarks((all) => ({ ...all, [id]: { ...all[id], ...patch } }))
+  const update = (id: string, patch: Mark) => setMarks((all) => ({ ...all, [id]: { ...all[id], ...patch } }))
 
   return [marks, update] as const
 }

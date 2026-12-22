@@ -39,7 +39,8 @@ export interface Mark {
 
 export type Marks = Record<string, Mark>
 export type View = 'list' | 'map' | 'fav'
-export type Flag = 'ren' | 'gas' | 'gen' | 'brick' | 'raw' | 'notlast' | 'geo' | 'photos' | 'chk' | 'fav' | 'gone' | 'unseen'
+export type Flag =
+  'ren' | 'gas' | 'gen' | 'brick' | 'raw' | 'notlast' | 'geo' | 'photos' | 'chk' | 'fav' | 'gone' | 'unseen'
 
 export interface Filters {
   rooms: '' | '2' | '3'

@@ -49,9 +49,43 @@ test('the same flats in the same order for every filter and sort', async () => {
 test('every field of every flat is the same', async () => {
   const served = new Map((await ask({ ...filters.NO_FILTERS, max: 1e6 }, 'score:-1')).map((d) => [d.id, d]))
   assert.equal(served.size, data.FLATS.length)
-  const KEYS = ['id', 'district', 'price', 'area', 'pm', 'k', 'floor', 'fl', 'rooms', 'date', 'name', 'urls', 'score', 'why',
-    'note', 'kind', 'pick', 'ren', 'gas', 'gen', 'brick', 'raw', 'geo', 'photos', 'text']
-  const shape = (d) => Object.fromEntries(KEYS.map((key) => [key,
-    key === 'photos' ? d.photos ?? [] : key === 'geo' && d.geo ? [d.geo[0], d.geo[1], d.geo[2] ?? 0] : d[key] ?? null]))
+  const KEYS = [
+    'id',
+    'district',
+    'price',
+    'area',
+    'pm',
+    'k',
+    'floor',
+    'fl',
+    'rooms',
+    'date',
+    'name',
+    'urls',
+    'score',
+    'why',
+    'note',
+    'kind',
+    'pick',
+    'ren',
+    'gas',
+    'gen',
+    'brick',
+    'raw',
+    'geo',
+    'photos',
+    'text',
+  ]
+  const shape = (d) =>
+    Object.fromEntries(
+      KEYS.map((key) => [
+        key,
+        key === 'photos'
+          ? (d.photos ?? [])
+          : key === 'geo' && d.geo
+            ? [d.geo[0], d.geo[1], d.geo[2] ?? 0]
+            : (d[key] ?? null),
+      ]),
+    )
   for (const old of data.FLATS) assert.deepEqual(shape(served.get(old.id)), shape(old), old.id)
 })

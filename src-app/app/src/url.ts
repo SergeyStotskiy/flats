@@ -24,7 +24,11 @@ const floorNo = (value: string | null) => {
 const pick = (value: string | null, list: number[]) => (list.includes(Number(value)) ? Number(value) : 0)
 
 // Flat ids are listing addresses; the query gets only the listing number at the end.
-const shortId = (id: string) => id.match(/(?:-ID(\w+)\.html|(\d+)(?:\.html|\/)?)$/)?.slice(1).find(Boolean) ?? id
+const shortId = (id: string) =>
+  id
+    .match(/(?:-ID(\w+)\.html|(\d+)(?:\.html|\/)?)$/)
+    ?.slice(1)
+    .find(Boolean) ?? id
 
 /** anything unknown in the address falls back to the default */
 export function readUrl(): PageState {
@@ -65,7 +69,7 @@ export function toQuery({ view, filters, sort, opened }: PageState) {
   if (filters.q) p.set('q', filters.q)
   if (filters.flags.length) p.set('with', filters.flags.join(','))
   if (sort !== SORTS[0][0]) p.set('sort', sort)
-  if (view === 'map') opened.forEach((id) => p.append('flat', shortId(id)))
+  if (view === 'map') for (const id of opened) p.append('flat', shortId(id))
   const query = p.toString()
   return query ? `?${query}` : ''
 }

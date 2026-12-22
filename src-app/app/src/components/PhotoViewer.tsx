@@ -52,8 +52,13 @@ export function PhotoViewer({ flat, start, onClose }: { flat?: Flat; start: numb
             ))}
           </Carousel>
           <Text ta="center" mt="sm">
-            <span id="viewnum">{index + 1} из {photos.length}</span> ·{' '}
-            <Anchor href={flat.urls[0]} target="_blank" rel="noopener">Открыть объявление</Anchor>
+            <span id="viewnum">
+              {index + 1} из {photos.length}
+            </span>{' '}
+            ·{' '}
+            <Anchor href={flat.urls[0]} target="_blank" rel="noopener">
+              Открыть объявление
+            </Anchor>
           </Text>
         </>
       )}

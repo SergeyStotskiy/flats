@@ -1,0 +1,6 @@
+# Lint only: formatting would rewrite the compact collector scripts.
+target-version = "py312"
+
+[lint]
+# Chosen explicitly: syntax errors and likely bugs, not the compact style of the collectors.
+select = ["E9", "F", "B"]

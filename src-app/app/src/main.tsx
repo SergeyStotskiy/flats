@@ -18,5 +18,6 @@ loadFlats().then(
         <App />
       </MantineProvider>,
     ),
-  (error: Error) => root.render(<p>Не удалось загрузить квартиры: {error.message}. Запустите API и обновите страницу.</p>),
+  (error: Error) =>
+    root.render(<p>Не удалось загрузить квартиры: {error.message}. Запустите API и обновите страницу.</p>),
 )

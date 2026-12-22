@@ -1,8 +1,8 @@
 import { Button, Chip, Group, Modal, NativeSelect, NumberInput, Stack, Text, TextInput } from '@mantine/core'
-import type { Filters, Flag } from '../types'
-import { NO_FILTERS } from '../filters'
-import { AGES } from '../url'
 import { FLATS } from '../data'
+import { NO_FILTERS } from '../filters'
+import type { Filters, Flag } from '../types'
+import { AGES } from '../url'
 
 /** a floor number box: empty means "any" */
 const floorInput = (label: string, value: number, set: (n: number) => void) => (
@@ -48,13 +48,17 @@ interface Props {
 export function FiltersDialog({ open, filters, onChange, onReset, onClose }: Props) {
   const chips = (title: string, list: [Flag, string][]) => (
     <div>
-      <Text size="sm" fw={500} mb={6}>{title}</Text>
+      <Text size="sm" fw={500} mb={6}>
+        {title}
+      </Text>
       <Group gap="xs">
         {list.map(([flag, label]) => (
           <Chip
             key={flag}
             checked={filters.flags.includes(flag)}
-            onChange={(on) => onChange({ ...filters, flags: on ? [...filters.flags, flag] : filters.flags.filter((f) => f !== flag) })}
+            onChange={(on) =>
+              onChange({ ...filters, flags: on ? [...filters.flags, flag] : filters.flags.filter((f) => f !== flag) })
+            }
           >
             {label}
           </Chip>
@@ -96,14 +100,24 @@ export function FiltersDialog({ open, filters, onChange, onReset, onClose }: Pro
           label="Объявление появилось"
           value={String(filters.days)}
           onChange={(e) => onChange({ ...filters, days: Number(e.currentTarget.value) })}
-          data={[{ value: '0', label: 'за всё время' }, ...AGES.map((n) => ({ value: String(n), label: `за последние ${n} дн.` }))]}
+          data={[
+            { value: '0', label: 'за всё время' },
+            ...AGES.map((n) => ({ value: String(n), label: `за последние ${n} дн.` })),
+          ]}
         />
         {chips('Что важно', IMPORTANT)}
         {chips('Показать', SHOW)}
-        <TextInput label="Улица или слово" type="search" value={filters.q} onChange={(e) => onChange({ ...filters, q: e.currentTarget.value })} />
+        <TextInput
+          label="Улица или слово"
+          type="search"
+          value={filters.q}
+          onChange={(e) => onChange({ ...filters, q: e.currentTarget.value })}
+        />
         <Group>
           <Button onClick={onClose}>Показать квартиры</Button>
-          <Button variant="default" onClick={onReset}>Сбросить</Button>
+          <Button variant="default" onClick={onReset}>
+            Сбросить
+          </Button>
         </Group>
       </Stack>
     </Modal>

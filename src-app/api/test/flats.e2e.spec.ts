@@ -1,8 +1,9 @@
 // GET /flats against a real PostgreSQL, in its own database. The container must be running.
-import { INestApplication } from '@nestjs/common'
-import { Test } from '@nestjs/testing'
+
 import { execFileSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
+import { INestApplication } from '@nestjs/common'
+import { Test } from '@nestjs/testing'
 import pg from 'pg'
 import request from 'supertest'
 
@@ -11,7 +12,12 @@ const srcApp = fileURLToPath(new URL('../..', import.meta.url))
 process.loadEnvFile(`${srcApp}/.env`)
 
 const client = (database: string) =>
-  new pg.Client({ host: '127.0.0.1', user: process.env.POSTGRES_USER, password: process.env.POSTGRES_PASSWORD, database })
+  new pg.Client({
+    host: '127.0.0.1',
+    user: process.env.POSTGRES_USER,
+    password: process.env.POSTGRES_PASSWORD,
+    database,
+  })
 
 async function run(database: string, ...statements: string[]) {
   const db = client(database)
@@ -25,7 +31,8 @@ describe('GET /flats', () => {
   let app: INestApplication
 
   const get = (url: string) => request(app.getHttpServer()).get(url)
-  const ids = async (query: string) => (await get(`/flats?${query}`).expect(200)).body.items.map((d: { id: string }) => d.id)
+  const ids = async (query: string) =>
+    (await get(`/flats?${query}`).expect(200)).body.items.map((d: { id: string }) => d.id)
 
   beforeAll(async () => {
     await run(mainDb, `DROP DATABASE IF EXISTS ${TEST_DB} WITH (FORCE)`, `CREATE DATABASE ${TEST_DB}`)
@@ -66,7 +73,15 @@ describe('GET /flats', () => {
 
   it('returns the fields the app needs', async () => {
     const { body } = await get('/flats?maxPrice=90000&rooms=3').expect(200)
-    expect(body.items[0]).toMatchObject({ id: 'b', price: 80000, pm: 1143, fl: null, geo: null, urls: ['b', 'b2'], photos: [] })
+    expect(body.items[0]).toMatchObject({
+      id: 'b',
+      price: 80000,
+      pm: 1143,
+      fl: null,
+      geo: null,
+      urls: ['b', 'b2'],
+      photos: [],
+    })
   })
 
   it('filters', async () => {

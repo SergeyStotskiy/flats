@@ -25,7 +25,10 @@ export function useFound(filters: Filters, marks: Marks, view: View, sort: strin
   }, [query])
 
   const found = useMemo(
-    () => (API_URL ? answer.flats.filter((d) => matchesMarks(d, filters, marks, view)) : findFlats(filters, marks, view, sort)),
+    () =>
+      API_URL
+        ? answer.flats.filter((d) => matchesMarks(d, filters, marks, view))
+        : findFlats(filters, marks, view, sort),
     [answer, filters, marks, view, sort],
   )
   return { found, stale: !!API_URL && answer.query !== query, error: answer.error }

@@ -1,7 +1,17 @@
 import { FLATS } from './data'
 import type { Filters, Flat, Marks, View } from './types'
 
-export const NO_FILTERS: Filters = { rooms: '', district: '', max: 95000, floorMin: 0, floorMax: 0, flMin: 0, days: 0, q: '', flags: [] }
+export const NO_FILTERS: Filters = {
+  rooms: '',
+  district: '',
+  max: 95000,
+  floorMin: 0,
+  floorMax: 0,
+  flMin: 0,
+  days: 0,
+  q: '',
+  flags: [],
+}
 
 export const SORTS = [
   ['score:-1', 'Сначала лучшие'],

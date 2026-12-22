@@ -51,7 +51,15 @@ export function MapView(props: Props) {
     }
     const [s, n] = span(0)
     const [w, e] = span(1)
-    quietly(() => m.fitBounds([[s, w], [n, e]], { padding: [30, 30], maxZoom: 15, animate: false }))
+    quietly(() =>
+      m.fitBounds(
+        [
+          [s, w],
+          [n, e],
+        ],
+        { padding: [30, 30], maxZoom: 15, animate: false },
+      ),
+    )
   }
 
   useEffect(() => {
@@ -137,7 +145,13 @@ export function MapView(props: Props) {
     if (!d?.geo) return
     const m = map.current!
     const at: L.LatLngTuple = [d.geo[0], d.geo[1]]
-    const ring = L.circleMarker(at, { radius: 20, color: '#e8710a', weight: 5, fillOpacity: 0.15, interactive: false }).addTo(m)
+    const ring = L.circleMarker(at, {
+      radius: 20,
+      color: '#e8710a',
+      weight: 5,
+      fillOpacity: 0.15,
+      interactive: false,
+    }).addTo(m)
     const panel = document.getElementById('panel')
     if (panel && box.current!.clientWidth) {
       const wide = matchMedia('(min-width:900px)').matches

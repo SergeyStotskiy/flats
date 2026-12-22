@@ -30,6 +30,8 @@ cd src-app/api && npm run typecheck && npm test          # API tests
 cd src-app/app && npm test                               # app unit tests
 cd src-app/app && npm run test:parity                    # needs the API running
 cd src-app/app && npm ci && npx tsc --noEmit             # type check
+cd src-app && npm run lint && .venv/bin/ruff check .     # lint (npm run format fixes)
+cd src-app && npm run knip                               # unused code
 ```
 
 ## Rules
